@@ -332,7 +332,7 @@ class NgsSmartyTemplater extends Smarty
                 if (isset($params['protocol']) && $params['protocol'] == true) {
                     $protocol = true;
                 }
-                return NGS()->getPublicOutputHost($ns, $protocol) . '/sass';
+                return NGS()->getPublicOutputHost($ns, $protocol) . \ngs\util\SassBuilder::getOutputSuffix();
                 break;
             case 'get_template_dir' :
                 return NGS()->getTemplateDir($ns);

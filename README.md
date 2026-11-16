@@ -222,3 +222,21 @@ To set up your NGS project using Composer within the Docker environment, follow 
 Now your project is ready to start using NGS within your Docker environment.
 
 By following these steps, each new NGS project will have a consistent, self-contained Docker-based setup — no need to install PHP, MySQL, or Nginx locally.
+
+### Regenerate Sass before deploying
+
+Set the release version in application configuration with
+`NGS()->define('SASS_BUILD_VERSION', '4.0.0');`. The Smarty
+`get_sass_out_dir` helper will point to the matching versioned Sass
+directory. Applications without this setting keep their existing URLs.
+
+From the application root, run the command once per bundle and module,
+using the host and optional mount path that select that module:
+
+```sh
+vendor/bin/ngs-sass admin.example.com im-styles.css
+```
+
+The command uses the project's configured Sass compiler. It replaces the
+selected bundle only after compilation succeeds and keeps other versions
+available. Set `ENVIRONMENT` to build for a non-production environment.

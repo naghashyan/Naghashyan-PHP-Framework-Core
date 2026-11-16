@@ -1,0 +1,50 @@
+#!/usr/bin/env php
+<?php
+/**
+ * ngs-sass script
+ * Regenerates a configured Sass bundle for the selected application module.
+ *
+ * @author Naghashyan Solutions
+ * @site http://naghashyan.com
+ * @mail info@naghashyan.com
+ * @year 2026
+ * @package ngs.cli
+ * @version 4.5.1
+ *
+ *
+ */
+
+if (PHP_SAPI !== 'cli') {
+    exit(1);
+}
+
+$root = getcwd();
+$host = $argv[1] ?? '';
+$bundle = $argv[2] ?? '';
+$requestPath = $argv[3] ?? '/';
+if (count($argv) < 3 || count($argv) > 4
+    || !preg_match('/\A[a-z0-9.-]+(?::[0-9]+)?\z/i', $host)
+    || !preg_match('/\A[a-z0-9_-][a-z0-9_.-]*\.css\z/i', $bundle)
+    || !str_starts_with($requestPath, '/')
+    || !is_file($root . '/vendor/autoload.php')
+    || !is_dir($root . '/htdocs')) {
+    fwrite(STDERR, "From the app root: vendor/bin/ngs-sass HOST BUNDLE.css [/module-path]\n");
+    exit(1);
+}
+
+$_SERVER['HTTP_HOST'] = $host;
+$_SERVER['REQUEST_URI'] = $requestPath;
+$_SERVER['HTTPS'] = 'on';
+$_SERVER['SERVER_PORT'] = 443;
+$_SERVER['ENVIRONMENT'] = getenv('ENVIRONMENT') ?: 'production';
+
+try {
+    chdir($root . '/htdocs');
+    require $root . '/vendor/autoload.php';
+    $builder = NGS()->getSassBuilder();
+    $builder->regenerate($bundle);
+    fwrite(STDOUT, "Regenerated $bundle in " . $builder->getOutputDir() . PHP_EOL);
+} catch (Throwable $error) {
+    fwrite(STDERR, 'Sass build failed: ' . $error->getMessage() . PHP_EOL);
+    exit(1);
+}

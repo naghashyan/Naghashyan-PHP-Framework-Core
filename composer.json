@@ -18,6 +18,7 @@
     "smarty/smarty": "^v5.4",
     "scssphp/scssphp": "^v1.3"
   },
+  "bin": ["bin/ngs-sass"],
   "autoload": {
     "psr-4": {
       "ngs\\": "src/"
