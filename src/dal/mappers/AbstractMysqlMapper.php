@@ -1,20 +1,18 @@
 <?php
 /**
- * AbstractMapper class is a base class for all mapper lasses.
- * It contains the basic functionality and also DBMS pointer.
+ * AbstractMysqlMapper class
+ * Provides MySQL persistence and configures the mapper connection.
  *
- * @author Levon Naghashyan <levon@naghashyan.com>
- * @site https://naghashyan.com
- * @package ngs.framework.dal.mappers
- * @version 4.5.0
- * @year 2009-2023
- *
- * This file is part of the NGS package.
+ * @author Naghashyan Solutions
+ * @site http://naghashyan.com
+ * @mail info@naghashyan.com
+ * @year 2009-2026
+ * @package ngs.dal.mappers
+ * @version 4.0.0
  *
  * @copyright Naghashyan Solutions LLC
+ * This file is part of the NGS package. See LICENSE for license information.
  *
- * For the full copyright and license information, please view the LICENSE
- * file that was distributed with this source code.
  *
  */
 
@@ -39,11 +37,17 @@ abstract class AbstractMysqlMapper extends AbstractMapper
      */
     public function __construct()
     {
-        $host = NGS()->getConfig()->DB->mysql->host;
-        $user = NGS()->getConfig()->DB->mysql->user;
-        $pass = NGS()->getConfig()->DB->mysql->pass;
-        $name = NGS()->getConfig()->DB->mysql->name;
-        $this->dbms = NGS()->get('NGS_MYSQL_PDO_DRIVER')::getInstance($host, $user, $pass, $name);
+        $mysql = NGS()->getConfig()->DB->mysql;
+        $driver = NGS()->get('NGS_MYSQL_PDO_DRIVER');
+        $port = $mysql->port ?? null;
+        if ($port === null) {
+            $this->dbms = $driver::getInstance($mysql->host, $mysql->user, $mysql->pass, $mysql->name);
+            return;
+        }
+        if (!is_int($port) && (!is_string($port) || !ctype_digit($port))) {
+            throw new \InvalidArgumentException('DB.mysql.port must be an integer between 1 and 65535.');
+        }
+        $this->dbms = $driver::getInstance($mysql->host, $mysql->user, $mysql->pass, $mysql->name, 'utf8', (int) $port);
     }
 
     /**

@@ -1,20 +1,18 @@
 <?php
 /**
- * MysqlPDO class uses MySQL PHP PDO Extension to access DB.
+ * MysqlPDO class
+ * Creates and reuses PDO connections to MySQL.
  *
- * @author Levon Naghashyan <levon@naghashyan.com>
- * @site https://naghashyan.com
- * @mail levon@naghashyan.com
- * @package ngs.framework.dal.connectors
+ * @author Naghashyan Solutions
+ * @site http://naghashyan.com
+ * @mail info@naghashyan.com
+ * @year 2009-2026
+ * @package ngs.dal.connectors
  * @version 4.2.1
- * @year 2009-2022
- *
- * This file is part of the NGS package.
  *
  * @copyright Naghashyan Solutions LLC
+ * This file is part of the NGS package. See LICENSE for license information.
  *
- * For the full copyright and license information, please view the LICENSE
- * file that was distributed with this source code.
  *
  */
 
@@ -40,10 +38,18 @@ class MysqlPDO extends PDO
      * @param string $password
      * @param string $database
      * @param string $chars
+     * @param int|null $port
      */
-    public function __construct(string $host, string $user, string $password, string $database, string $chars = 'utf8')
+    public function __construct(string $host, string $user, string $password, string $database, string $chars = 'utf8', ?int $port = null)
     {
-        parent::__construct('mysql:dbname=' . $database . ';host=' . $host . ';charset=' . $chars, $user, $password);
+        if ($port !== null && ($port < 1 || $port > 65535)) {
+            throw new \InvalidArgumentException('MySQL port must be between 1 and 65535.');
+        }
+        $dsn = 'mysql:dbname=' . $database . ';host=' . $host . ';charset=' . $chars;
+        if ($port !== null) {
+            $dsn .= ';port=' . $port;
+        }
+        parent::__construct($dsn, $user, $password);
         $this->setAttribute(PDO::ATTR_EMULATE_PREPARES, false);
         $this->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
         $this->setAttribute(PDO::ATTR_STATEMENT_CLASS, [MysqlDBStatement::class]);
@@ -58,14 +64,14 @@ class MysqlPDO extends PDO
      * @param string $password
      * @param string $database
      * @param string $chars
+     * @param int|null $port
      * @return MysqlPDO
      */
-    public static function getInstance(string $host, string $user, string $password, string $database, string $chars = 'utf8'): MysqlPDO
+    public static function getInstance(string $host, string $user, string $password, string $database, string $chars = 'utf8', ?int $port = null): MysqlPDO
     {
-        $key = md5($host . '_' . $user . '_' . $password . '_' . $database);
-
+        $key = hash('sha256', serialize([$host, $user, $password, $database, $chars, $port]));
         if (!isset(self::$instances[$key])) {
-            self::$instances[$key] = new MysqlPDO($host, $user, $password, $database, $chars);
+            self::$instances[$key] = new MysqlPDO($host, $user, $password, $database, $chars, $port);
         }
         return self::$instances[$key];
     }
