@@ -40,7 +40,7 @@ class ORM
 
     public function __construct(
         string $columnName,
-        string $type = null,
+        ?string $type = null,
         ?string $format = null,
         ?string $analyzer = null,
         ?string $searchAnalyzer = null

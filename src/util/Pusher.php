@@ -107,7 +107,7 @@ class Pusher
      * @param string $type
      * @return string
      */
-    public function getHeader(string $type = null): ?string
+    public function getHeader(?string $type = null): ?string
     {
         $line = [];
 
@@ -133,7 +133,7 @@ class Pusher
      * @param string $type
      * @return void
      */
-    public function push(string $type = null): void
+    public function push(?string $type = null): void
     {
         if (headers_sent($f, $l)) {
             throw new \Exception("headers already sent at file: {$f}, line: {$l}");

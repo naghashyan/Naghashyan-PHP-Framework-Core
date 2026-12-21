@@ -379,13 +379,10 @@ class NGS
     }
 
     /**
-     * this method do calculate and return public output
-     * dir path by namespace
+     * Returns the Sass source directory for the specified module.
      *
-     *
-     * @param String $ns
-     *
-     * @return String public less dir path
+     * @param string $ns Module namespace. An empty string selects the current module.
+     * @return string Absolute path to the Sass source directory.
      */
     public function getSassDir(string $ns = ''): string
     {

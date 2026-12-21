@@ -39,7 +39,7 @@ class NgsSessionManager extends \ngs\session\AbstractSessionManager
      */
     public function setUser($user, $remember = false, $useDomain = true, $useSubdomain = false): void
     {
-        $sessionTimeout = $remember ? 2078842581 : null;
+        $sessionTimeout = $remember ? 2078842581 : 0;
         $domain = false;
         if ($useDomain) {
 
@@ -105,7 +105,7 @@ class NgsSessionManager extends \ngs\session\AbstractSessionManager
             $domain = "." . $domain;
         }
         $cookieParams = $user->getCookieParams();
-        setcookie("uh", $cookieParams["uh"], null, "/", $domain);
+        setcookie("uh", $cookieParams["uh"], 0, "/", $domain);
     }
 
     /**

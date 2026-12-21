@@ -251,7 +251,6 @@ class HttpRequest
 
         $header_size = curl_getinfo($curl, CURLINFO_HEADER_SIZE);
         $this->setBody(substr($response, $header_size));
-        curl_close($curl);
         $this->setRHeaders($header);
         return $response;
     }

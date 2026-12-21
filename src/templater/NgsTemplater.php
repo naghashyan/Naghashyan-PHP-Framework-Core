@@ -268,11 +268,12 @@ class NgsTemplater extends AbstractTemplater
     private function displayJson(?array $params = null): void
     {
         header('Content-Type: application/json; charset=utf-8');
-        $smarty = $this->getSmartyTemplater();
         if ($params !== null) {
             echo json_encode($params, JSON_THROW_ON_ERROR, 512);
             return;
         }
+
+        $smarty = $this->getSmartyTemplater();
         foreach ($this->params as $key => $value) {
             $smarty->assign($key, $value);
         }

@@ -465,9 +465,14 @@ class NgsRoutes
         }
         //checking if css loaded from less/sass
         if ($loadsArr['file_type'] === 'css') {
+            $sassDir = preg_quote(NGS()->get('SASS_DIR'), '/');
             foreach ($filePices as $urlPath) {
-                if ($urlPath === 'less' || $urlPath === 'sass') {
-                    $loadsArr['file_type'] = $urlPath;
+                if ($urlPath === 'less') {
+                    $loadsArr['file_type'] = 'less';
+                    break;
+                }
+                if ($urlPath === 'sass' || preg_match('/\A' . $sassDir . '(?:-[a-f0-9]{64})?\z/', $urlPath)) {
+                    $loadsArr['file_type'] = 'sass';
                     break;
                 }
             }

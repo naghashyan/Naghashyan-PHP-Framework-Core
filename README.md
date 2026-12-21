@@ -1,242 +1,219 @@
-# What is NGS
+# NGS PHP Framework
 
-NGS (Naghashyan Framework) is a high performance, component-based PHP framework for rapidly developing modern Web applications.
+NGS is a component-based PHP framework for building web applications and APIs.
+It provides module routing, request handlers, Smarty templates, asset builders,
+and database adapters.
 
-## What is NGS Best for?
+## Requirements
 
-NGS is a generic Web programming framework, meaning that it can be used for developing all kinds of Web applications using PHP. Because of its component-based architecture and sophisticated caching support, it is especially suitable for developing large-scale applications such as portals, forums, content management systems (CMS), e-commerce projects, RESTful Web services, and so on.
+- PHP 8.4 or later in the PHP 8 series, including PHP 8.6.
+- Composer to install the framework and its dependencies.
+- The Sass compiler uses `mbstring`.
 
-## How does NGS Compare with Other Frameworks?
+## Quick start
 
-If you're already familiar with another framework, you may appreciate knowing how NGS compares:
+Create a project and install NGS.
 
-* Like most PHP frameworks, NGS implements the MVC (Model-View-Controller) architectural pattern and promotes code organization based on that pattern.
-* NGS takes the philosophy that code should be written in a simple yet elegant way. NGS will never try to over-design things mainly for the purpose of strictly following some design pattern.
-* NGS is a full-stack framework providing many proven and ready-to-use features: query builders and ActiveRecord for both relational and NoSQL databases; RESTful API development support; multi-tier caching support; and more.
-* NGS is extremely extensible. You can customize or replace nearly every piece of the core's code. You can also take advantage of NGS's solid extension architecture to use or develop redistributable extensions.
-* High performance is always a primary goal of NGS.
+```sh
+mkdir my-ngs-app
+cd my-ngs-app
+composer require naghashyan/ngs-php-framework
+mkdir -p conf htdocs
+```
 
-## Requirements and Prerequisites
+Use this layout for a minimal application.
 
-NGS requires PHP 7.4.0 or above. You can find more detailed requirements for individual features by running the requirement checker included in every NGS release.
+```text
+my-ngs-app/
+├── composer.json
+├── conf/
+│   ├── modules.json
+│   └── routes.json
+├── htdocs/
+│   └── index.php
+└── vendor/
+```
 
-Using NGS requires basic knowledge of object-oriented programming (OOP), as NGS is a pure OOP-based framework. NGS also makes use of the latest features of PHP, such as [namespaces](http://www.php.net/manual/en/language.namespaces.php) and [traits](http://www.php.net/manual/en/language.oop5.traits.php). Understanding these concepts will help you more easily pick up NGS.
+Set the default module in `conf/modules.json`.
 
-## 🚀 Starting a New NGS Project with Docker
+```json
+{
+  "default": {
+    "default": { "dir": "app" }
+  }
+}
+```
 
-To start a new project using the NGS framework, you can use the prebuilt Docker image along with a Docker Compose configuration. This setup includes PHP, Nginx, MySQL, and SSH, and allows you to add additional PHP extensions during build time.
+Start with an empty route map in `conf/routes.json`.
 
-### 📄 Steps to Get Started
+```json
+{}
+```
 
-1. **Create a new project directory**
-   This will be your project root:
+Create `htdocs/index.php` to check that Composer loads the framework and NGS
+selects the default module.
 
-   ```bash
-   mkdir my-ngs-project
-   cd my-ngs-project
-   ```
+```php
+<?php
 
----
+chdir(__DIR__);
+$_SERVER['HTTP_HOST'] = 'localhost'; // Fixed host for this local bootstrap example.
+require dirname(__DIR__) . '/vendor/autoload.php';
 
-### 2. **Create a `docker-compose.yml` file**
+header('Content-Type: text/plain; charset=utf-8');
+echo 'NGS module: ' . NGS()->getModulesRoutesEngine()->getModuleNS() . PHP_EOL;
+```
 
-Inside your project's root directory, create a file named `docker-compose.yml` and copy the following content into it:
+From the application root, run the local PHP server.
+
+```sh
+php -S 127.0.0.1:8080 -t htdocs
+```
+
+Open [http://127.0.0.1:8080](http://127.0.0.1:8080). The response should read
+`NGS module: app`. The smoke test exercises module selection. Add application
+handlers and route definitions when wiring up page and API requests.
+
+## Docker development
+
+For teams using the NGS development image, save this as `compose.yaml` in the
+application root. It mounts the project and publishes the web port on localhost.
 
 ```yaml
-version: "3.8"
-
 services:
   app:
     image: ngsadminuser/ngs-php-framework:latest
-    container_name: ngs-local
-    build:
-      args:
-        # Provide additional PHP extensions here separated by spaces.
-        ADDITIONAL_PHP_EXTENSIONS: "opcache xdebug"
+    working_dir: /var/www/html
     ports:
-      - "8080:80"      # Web access: http://localhost:8080
-      - "3307:3306"    # MySQL
-      - "2222:22"      # SSH
+      - "127.0.0.1:8080:80"
     volumes:
-      - ./:/var/www/html  # Maps the current directory to /var/www/html inside the container
-      - mysql-data:/var/lib/mysql  # Persist MySQL data
-    networks:
-      - web
+      - .:/var/www/html
     environment:
-      - MYSQL_ROOT_PASSWORD=root
-      - MYSQL_DATABASE=ngs
-      - MYSQL_USER=user
-      - MYSQL_PASSWORD=secret
-      - PHP_VERSION=8.2
-      - XDEBUG_ENABLED=0
-
-networks:
-  web:
-    driver: bridge
-
-volumes:
-  mysql-data:
+      PHP_VERSION: "8.4"
+      XDEBUG_ENABLED: "0"
 ```
 
----
+Run the following commands from the application root. Check the PHP version
+inside the container because it depends on the selected image.
 
-### ⚙️ **Alternative: Using Git Submodule**
+```sh
+docker compose up -d
+docker compose exec app php -v
+docker compose exec app composer require naghashyan/ngs-php-framework
+```
 
-Instead of manually creating the file, you can include it directly from a shared repository:
+Use the `conf/` and `htdocs/` files from the quick start, then open
+[http://localhost:8080](http://localhost:8080).
 
-```bash
+### Optional team Compose template
+
+Teams with access to the internal NGS Compose repository can add it as a
+submodule.
+
+```sh
 git submodule add https://stash.naghashyan.com/scm/ngs/ngs-docker-compose.git docker-compose
 ```
 
-### ⚠️ **Additional Note:**
+For an existing checkout that already declares the submodule, fetch it with
+`git submodule update --init --recursive`. Follow the template's instructions
+for adding a Compose override, starting the project with `Start-Compose.ps1`,
+or resetting local database data with `Remove-MySQL-Volume.ps1`. Resetting the
+volume deletes the local database data stored in it.
 
-If you're checking out the main project from Git, the submodule directory will initially be empty. To fetch the contents of the submodule, you must explicitly initialize and update it with the following command:
+## Publish Sass before deploying
 
-```bash
-git submodule update --init --recursive
+Run the Sass build from the application root. Use the host and, for a
+path-mounted module, the mount path that select the module.
+
+```sh
+vendor/bin/ngs-sass admin.example.com
+vendor/bin/ngs-sass example.com --all /admin
 ```
 
-After running this command, the submodule's content will become available within your project's directory structure.
-
----
-
-
-### 🚀 **Extending the Docker Compose configuration**
-
-To customize the Docker Compose setup specifically for your individual project, create a file named `docker-compose.override.yml` in your project's root directory. Docker Compose automatically merges this file with the main `docker-compose.yml`, allowing you to override or extend any settings.
-
-**Example**: Create `docker-compose.override.yml` to customize your project:
-
-```yaml
-version: "3.8"
-
-services:
-  app:
-    ports:
-      - "9090:80"           # Override default web port
-    environment:
-      MYSQL_PASSWORD: test123   # Override MySQL user password
-      XDEBUG_ENABLED: 1         # Enable Xdebug for debugging
-      MYSQL_DATABASE: my_project_db  # Custom database name
-
-volumes:
-  mysql-data:
-    name: my_project_mysql_data  # Custom named volume per project
-```
-
-### 📌 **Running the combined configuration (PowerShell script):**
-
-A PowerShell script named `Start-Compose.ps1` is already included in your Docker Compose template repository (`ngsdocker-compose`). This script automatically detects if an override file exists in your project's main directory and runs Docker Compose accordingly.
-
-#### **Executing the PowerShell script:**
-
-Run the script directly from your project root:
-
-```powershell
-.\ngs-docker-compose\start-compose.ps1
-```
-
-This will launch your Docker environment, automatically applying any overrides you've defined.
-
-### 🗑️ **Removing MySQL Volume (PowerShell script):**
-
-A PowerShell script named `Remove-MySQL-Volume.ps1` is also included in the Docker Compose template repository. This script safely removes the Docker volume associated with your project's MySQL data. Use this command if you need to reset your MySQL database:
-
-#### **Executing the PowerShell script to remove MySQL volume:**
-
-Run the script directly from your project root:
-
-```powershell
-.\ngs-docker-compose\remove-mysql-volume.ps1
-```
-
----
-
-This structured approach ensures consistency across projects using NGS, providing flexibility for project-specific needs through straightforward customization with Docker Compose overrides and PowerShell automation.
-
-
-3. **Start the Docker environment**
-
-   Run the following command in the root of your project:
-
-   ```bash
-   docker-compose up -d
-   ```
-
-   This will build the image (if needed) and launch your containers in the background.
-
-4. **Access your project**
-
-    * Open [http://localhost:8080](http://localhost:8080) in your browser to see your app.
-    * Use port **3307** for connecting to MySQL.
-    * SSH access is available at **localhost:2222**.
-
-### ⚙️ Optional Customization
-
-* **Add extra PHP extensions**
-  You can modify the `ADDITIONAL_PHP_EXTENSIONS` build argument to install any extra extensions your project needs.
-
-  Example:
-
-  ```yaml
-  ADDITIONAL_PHP_EXTENSIONS: "opcache xdebug mysqli intl"
-  ```
-
-* **Customize environment variables**
-  Change database credentials or PHP version using the `environment` section in the Compose file.
-
-### 📌 Setting Up a Project via Composer in Docker Environment
-
-To set up your NGS project using Composer within the Docker environment, follow these steps:
-
-1. **Connect to Docker container terminal**:
-
-   ```bash
-   docker exec -it ngs-local bash
-   ```
-
-2. **Navigate to project directory**:
-
-   ```bash
-   cd /var/www/html
-   ```
-
-3. **Initialize the project with Composer**:
-
-   ```bash
-   composer init
-   composer require naghashyan/ngs-php-framework
-   composer install
-   ```
-
-4. **Verify your installation**:
-
-   Ensure that your composer.json now contains the NGS framework dependency:
-
-   ```json
-   "require": {
-     "naghashyan/ngs-php-framework": "^latest"
-   }
-   ```
-
-Now your project is ready to start using NGS within your Docker environment.
-
-By following these steps, each new NGS project will have a consistent, self-contained Docker-based setup — no need to install PHP, MySQL, or Nginx locally.
-
-### Regenerate Sass before deploying
-
-Set the release version in application configuration with
-`NGS()->define('SASS_BUILD_VERSION', '4.0.0');`. The Smarty
-`get_sass_out_dir` helper will point to the matching versioned Sass
-directory. Applications without this setting keep their existing URLs.
-
-From the application root, run the command once per bundle and module,
-using the host and optional mount path that select that module:
+The command compiles each bundle in the module's Sass `builder.json`. Use the
+all-bundle build for deployments so changes to shared imports reach every
+bundle. To rebuild a single bundle, pass its output name. The first publication
+also builds the other configured bundles.
 
 ```sh
 vendor/bin/ngs-sass admin.example.com im-styles.css
 ```
 
-The command uses the project's configured Sass compiler. It replaces the
-selected bundle only after compilation succeeds and keeps other versions
-available. Set `ENVIRONMENT` to build for a non-production environment.
+Use the Smarty helper to link to the published release.
+
+```smarty
+<link rel="stylesheet" href='{ngs cmd="get_sass_out_dir"}/im-styles.css'>
+```
+
+Changed CSS gets a new directory URL. Identical output keeps its URL, and a
+failed build leaves the active release available. If set, the optional
+`SASS_BUILD_VERSION` value stays in the URL as an `X.Y.Z` prefix.
+
+### Deploying with a CDN
+
+1. Publish the generated CSS directories from each module's `htdocs/out` to the
+   CDN origin.
+2. Activate the matching `.ngs-sass-release` pointer with the application after
+   the CSS is available. By default, the pointer is in `htdocs/out/sass`, or in
+   `htdocs/out/sass/<version>` when `SASS_BUILD_VERSION` is set.
+3. Keep earlier CSS releases available while published pages or cached HTML
+   still reference them.
+
+Development requests routed to the Sass builder compile the current source
+and send `Cache-Control: no-store`. Set `ENVIRONMENT` on the command when the
+application loads environment-specific configuration.
+
+## Smarty templates and caching
+
+NGS uses Smarty 5. Templates can use expressions such as
+`{$title ?? 'Untitled'}` and the existing `{ngs}`, `{nest}`, and `{nestLoad}`
+plugins.
+
+Smarty reuses compiled templates and checks source changes by default. For
+production deployments with immutable template files, set a unique release ID
+in the application's `conf/constants.php`.
+
+```php
+NGS()->define('SMARTY_CACHE_VERSION', 'your-release-id');
+```
+
+Change the ID when deploying new templates, Smarty plugins, or compiler
+settings. NGS uses a release-specific subdirectory in both the configured
+compile and cache directories. Production skips template modification checks
+for that release. Development and staging keep checking template changes.
+Keep both directories writable by PHP and outside the web root. Retire old
+release directories once the corresponding application instances are gone.
+
+Rendered output caching is opt-in. Use it for public fragments whose output
+can be shared. Pass a key that covers every variant of the output, such as
+locale or catalog version. Keep account data and session-specific values out
+of shared fragments.
+
+```php
+$smarty = new \ngs\templater\NgsSmartyTemplater(false);
+echo $smarty->fetchCachedFragment('public-navigation.tpl', 'navigation:en', 300, [
+    'locale' => 'en',
+]);
+```
+
+The lifetime is in seconds. Use
+`$smarty->clearCachedFragment('public-navigation.tpl', 'navigation:en')` to clear
+that entry in the active release. This API leaves normal response rendering
+uncached.
+
+## Upgrading an existing app
+
+1. Check that the build, CLI, and web runtimes are all using at least PHP 8.4.
+2. Update the application's Composer lockfile for the new NGS release. Review
+   custom Smarty extensions against Smarty 5 and custom Sass builders against
+   scssphp 2.
+3. Run the all-bundle Sass command for each module. Check that templates using
+   `get_sass_out_dir` reference the new release and that those URLs load through
+   the CDN before switching production traffic.
+
+## Contributing
+
+See [AGENTS.md](AGENTS.md) for the repository workflow and verification commands.
+[CLAUDE.md](CLAUDE.md) imports the same instructions for Claude Code.
+
+NGS is distributed under the [MIT license](LICENSE).

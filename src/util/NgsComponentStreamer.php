@@ -41,11 +41,17 @@ class NgsComponentStreamer
       NGS()->define('IS_COMPONENT_TEPLATE', true);
       $ngsTemplater = NGS()->getTemplateEngine();
       $smarty = $ngsTemplater->getSmartyTemplater();
-      $smarty->left_delimiter = '{{';
-      $smarty->right_delimiter = '}}';
+      $smarty->setLeftDelimiter('{{');
+      $smarty->setRightDelimiter('}}');
       $this->beforeDisplay($smarty);
       $smarty->assign('test', 'test');
-      $smarty->display($fullPath);
+      // Component delimiters require their own compiled template, even for the same source file.
+      $compileId = 'ngs_component_' . hash('sha256', serialize([
+        $smarty->compile_id,
+        $smarty->getLeftDelimiter(),
+        $smarty->getRightDelimiter(),
+      ]));
+      $smarty->display($fullPath, null, $compileId);
       exit;
     } catch (\Exception $exception) {
       var_dump($fullPath);
